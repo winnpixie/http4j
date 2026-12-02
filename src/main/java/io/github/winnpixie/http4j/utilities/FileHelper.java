@@ -1,18 +1,21 @@
-package io.github.winnpixie.http4j.shared.utilities;
+package io.github.winnpixie.http4j.utilities;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLConnection;
+import java.util.Locale;
 import java.util.Properties;
 
-public class FileHelper {
+public final class FileHelper {
     public static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
     private static final Properties KNOWN_CONTENT_TYPES = new Properties();
 
     static {
-        try {
-            KNOWN_CONTENT_TYPES.load(FileHelper.class.getResourceAsStream("/content-types.properties"));
+        try (InputStream is = FileHelper.class.getResourceAsStream("/content-types.properties")) {
+            if (is != null) {
+                KNOWN_CONTENT_TYPES.load(is);
+            }
         } catch (IOException ignored) {
             // use default on unknown
         }
@@ -32,7 +35,7 @@ public class FileHelper {
             return DEFAULT_CONTENT_TYPE;
         }
 
-        String extension = path.substring(extIdx + 1).toLowerCase();
+        String extension = path.substring(extIdx + 1).toLowerCase(Locale.ROOT);
         return KNOWN_CONTENT_TYPES.getProperty(extension, DEFAULT_CONTENT_TYPE);
     }
 

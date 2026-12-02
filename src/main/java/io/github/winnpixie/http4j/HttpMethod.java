@@ -1,4 +1,4 @@
-package io.github.winnpixie.http4j.shared;
+package io.github.winnpixie.http4j;
 
 public enum HttpMethod {
     GET("GET"),

@@ -2,7 +2,7 @@ package io.github.winnpixie.http4j.server.handlers;
 
 import io.github.winnpixie.http4j.server.incoming.HttpRequest;
 import io.github.winnpixie.http4j.server.outgoing.HttpResponse;
-import io.github.winnpixie.http4j.shared.throwables.HttpException;
+import io.github.winnpixie.http4j.throwables.HttpException;
 
 public abstract class PathHandler {
     private final String path;

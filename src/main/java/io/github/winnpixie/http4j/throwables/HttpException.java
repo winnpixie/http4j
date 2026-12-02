@@ -1,4 +1,4 @@
-package io.github.winnpixie.http4j.shared.throwables;
+package io.github.winnpixie.http4j.throwables;
 
 public class HttpException extends Exception {
     public HttpException(String message) {

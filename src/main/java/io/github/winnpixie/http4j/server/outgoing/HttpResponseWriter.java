@@ -1,7 +1,7 @@
 package io.github.winnpixie.http4j.server.outgoing;
 
-import io.github.winnpixie.http4j.shared.throwables.HttpException;
-import io.github.winnpixie.http4j.shared.utilities.Constants;
+import io.github.winnpixie.http4j.throwables.HttpException;
+import io.github.winnpixie.http4j.utilities.Constants;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -16,12 +16,12 @@ public class HttpResponseWriter {
     public static void writeHead(HttpResponse response, SocketChannel channel) throws HttpException {
         // Construct Head
         StringBuilder head = new StringBuilder("HTTP/1.1 ")
-                .append(response.getStatus().getCode()).append(' ')
-                .append(response.getStatus().getReasonPhrase())
+                .append(response.status().getCode()).append(' ')
+                .append(response.status().getReasonPhrase())
                 .append(Constants.END_OF_LINE);
 
         // Apply Headers
-        for (Map.Entry<String, String> entry : response.getHeaders().entrySet()) {
+        for (Map.Entry<String, String> entry : response.headers().entrySet()) {
             head.append(entry.getKey())
                     .append(": ")
                     .append(entry.getValue())
@@ -37,13 +37,13 @@ public class HttpResponseWriter {
     }
 
     public static void writeBody(HttpResponse response, SocketChannel channel) throws HttpException {
-        byte[] content = response.getBody();
+        byte[] content = response.body();
 
         // Generate simple error text if content body is empty
-        if (content.length == 0 && response.getStatus().getCode() / 100 != 2) {
+        if (content.length == 0 && response.status().getCode() / 100 != 2) {
             content = String.format("%d - %s",
-                            response.getStatus().getCode(),
-                            response.getStatus().getReasonPhrase())
+                            response.status().getCode(),
+                            response.status().getReasonPhrase())
                     .getBytes(StandardCharsets.UTF_8);
         }
 

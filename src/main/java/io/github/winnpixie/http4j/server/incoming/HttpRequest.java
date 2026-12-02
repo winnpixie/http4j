@@ -1,94 +1,60 @@
 package io.github.winnpixie.http4j.server.incoming;
 
 
+import io.github.winnpixie.http4j.HttpMethod;
 import io.github.winnpixie.http4j.server.HttpServer;
-import io.github.winnpixie.http4j.shared.HttpMethod;
 
 import java.nio.channels.SocketChannel;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-public class HttpRequest {
-    private final HttpServer server;
-    private final SocketChannel channel;
-
-    private final HttpMethod method;
-    private final String path;
-    private final String protocol;
-    private final String query;
-    private final Map<String, String> headers;
-    private final byte[] body;
-
-    private Map<String, String> queries; // lazily loaded
-
+public record HttpRequest(HttpServer server,
+                          SocketChannel channel,
+                          HttpMethod method,
+                          String path,
+                          String protocol,
+                          String query,
+                          Map<String, String> headers,
+                          Map<String, String> queries,
+                          byte[] body) {
     private HttpRequest(Builder builder) {
-        this.server = builder.server;
-        this.channel = builder.channel;
-
-        this.method = builder.method;
-        this.path = builder.path;
-        this.protocol = builder.protocol;
-        this.query = builder.query;
-        this.headers = builder.headers;
-        this.body = builder.body;
+        this(builder.server,
+                builder.channel,
+                builder.method,
+                builder.path,
+                builder.protocol,
+                builder.query,
+                Collections.unmodifiableMap(builder.headers),
+                bakeQueries(builder.query),
+                builder.body);
     }
 
-    public HttpServer getServer() {
-        return server;
-    }
+    private static Map<String, String> bakeQueries(String query) {
+        Map<String, String> queries = new HashMap<>();
+        String[] entries = query.split("&");
 
-    public SocketChannel getChannel() {
-        return channel;
-    }
+        for (String entry : entries) {
+            String[] pair = entry.split("=", 2);
 
-    public HttpMethod getMethod() {
-        return method;
-    }
+            queries.put(pair[0], pair.length > 1 ? pair[1] : "");
+        }
 
-    public String getPath() {
-        return path;
-    }
-
-    public String getProtocol() {
-        return protocol;
-    }
-
-    public String getQuery() {
-        return query;
+        return Collections.unmodifiableMap(queries);
     }
 
     public String getQuery(String key, boolean caseSensitive) {
         if (caseSensitive) {
-            return getQueries().getOrDefault(key, "");
+            return queries.getOrDefault(key, "");
         }
 
-        for (Map.Entry<String, String> entry : getQueries().entrySet()) {
+        for (Map.Entry<String, String> entry : queries.entrySet()) {
             if (entry.getKey().equalsIgnoreCase(key)) {
                 return entry.getValue();
             }
         }
 
         return "";
-    }
-
-    public Map<String, String> getQueries() {
-        if (queries == null) {
-            this.queries = new HashMap<>();
-            String[] entries = this.query.split("&");
-
-            for (String entry : entries) {
-                String[] pair = entry.split("=", 2);
-
-                queries.put(pair[0], pair.length > 1 ? pair[1] : "");
-            }
-        }
-
-        return queries;
-    }
-
-    public Map<String, String> getHeaders() {
-        return headers;
     }
 
     public String getHeader(String key, boolean caseSensitive) {
@@ -103,10 +69,6 @@ public class HttpRequest {
         }
 
         return "";
-    }
-
-    public byte[] getBody() {
-        return body;
     }
 
     static class Builder {

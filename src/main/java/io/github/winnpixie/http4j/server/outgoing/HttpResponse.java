@@ -1,32 +1,18 @@
 package io.github.winnpixie.http4j.server.outgoing;
 
-import io.github.winnpixie.http4j.shared.HttpStatus;
-import io.github.winnpixie.http4j.shared.utilities.Constants;
+import io.github.winnpixie.http4j.HttpStatus;
+import io.github.winnpixie.http4j.utilities.Constants;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public class HttpResponse {
-    private final HttpStatus status;
-    private final Map<String, String> headers;
-    private final byte[] body;
-
+public record HttpResponse(HttpStatus status,
+                           Map<String, String> headers,
+                           byte[] body) {
     private HttpResponse(Builder builder) {
-        this.status = builder.status;
-        this.headers = builder.headers;
-        this.body = builder.body;
-    }
-
-    public HttpStatus getStatus() {
-        return status;
-    }
-
-    public Map<String, String> getHeaders() {
-        return headers;
-    }
-
-    public byte[] getBody() {
-        return body;
+        this(builder.status,
+                builder.headers,
+                builder.body);
     }
 
     public static class Builder {

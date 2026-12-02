@@ -1,13 +1,13 @@
 package io.github.winnpixie.http4j.server;
 
+import io.github.winnpixie.http4j.HttpMethod;
+import io.github.winnpixie.http4j.HttpStatus;
 import io.github.winnpixie.http4j.server.handlers.PathHandler;
 import io.github.winnpixie.http4j.server.incoming.HttpRequest;
 import io.github.winnpixie.http4j.server.incoming.HttpRequestProvider;
 import io.github.winnpixie.http4j.server.outgoing.HttpResponse;
 import io.github.winnpixie.http4j.server.outgoing.HttpResponseWriter;
-import io.github.winnpixie.http4j.shared.HttpMethod;
-import io.github.winnpixie.http4j.shared.HttpStatus;
-import io.github.winnpixie.http4j.shared.throwables.HttpException;
+import io.github.winnpixie.http4j.throwables.HttpException;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -80,16 +80,16 @@ public class HttpServerThread extends Thread {
                     return String.format("addr=%s/x-fwd=%s path='%s' status-code=%d user-agent='%s'",
                             ((InetSocketAddress) channel.getRemoteAddress()).getAddress().getHostAddress(),
                             request.getHeader("X-Forwarded-For", true),
-                            request.getPath(),
-                            response.getStatus().getCode(),
+                            request.path(),
+                            response.status().getCode(),
                             request.getHeader("User-Agent", true));
                 } catch (IOException ioe) {
                     server.getLogger().log(Level.WARNING, "Error retrieving client address", ioe);
 
                     return String.format("addr=err/x-fwd=%s path='%s' status-code=%d user-agent='%s'",
                             request.getHeader("X-Forwarded-For", true),
-                            request.getPath(),
-                            response.getStatus().getCode(),
+                            request.path(),
+                            response.status().getCode(),
                             request.getHeader("User-Agent", true));
                 }
             });
@@ -110,7 +110,7 @@ public class HttpServerThread extends Thread {
                     .setStatus(HttpStatus.BAD_REQUEST)
                     .build();
         } else {
-            PathHandler handler = server.getPathHandlers().getHandler(request.getPath());
+            PathHandler handler = server.getPathHandlers().getHandler(request.path());
             if (handler != null) {
                 response = handler.process(request);
             }
@@ -120,9 +120,9 @@ public class HttpServerThread extends Thread {
             response = new HttpResponse.Builder().build();
         }
 
-        HttpResponseWriter.writeHead(response, request.getChannel());
-        if (request.getMethod() != HttpMethod.HEAD) {
-            HttpResponseWriter.writeBody(response, request.getChannel());
+        HttpResponseWriter.writeHead(response, request.channel());
+        if (request.method() != HttpMethod.HEAD) {
+            HttpResponseWriter.writeBody(response, request.channel());
         }
 
         return response;

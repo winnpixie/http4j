@@ -1,12 +1,11 @@
 package io.github.winnpixie.http4j.program;
 
-import io.github.winnpixie.http4j.client.HttpClient;
 import io.github.winnpixie.http4j.server.HttpServer;
 import io.github.winnpixie.http4j.server.handlers.impl.StaticPathHandler;
-import io.github.winnpixie.http4j.shared.throwables.HttpException;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -15,40 +14,28 @@ public class Http4JDemo {
 
     public static void main(String[] args) {
         // # DEFAULTS
-        String url = "https://checkip.amazonaws.com/";
-
         int port = 8080;
-        Path path = Paths.get(".");
+        Path path = Path.of(".");
 
         // # ARG PROCESSING
-        boolean skip = false;
+        boolean skipArg = false;
         for (int i = 0; i < args.length; i++) {
-            if (i + 1 == args.length) {
-                break;
-            }
-
-            if (skip) {
-                skip = false;
+            if (i + 1 == args.length
+                    || skipArg) {
+                skipArg = false;
                 continue;
             }
 
             String key = args[i];
             String value = args[i + 1];
-            switch (key.toLowerCase()) {
-                case "--url":
-                case "-u":
-                    url = value;
-                    skip = true;
-                    break;
-                case "--port":
-                case "-p":
+            switch (key.toLowerCase(Locale.ROOT)) {
+                case "--port", "-p":
                     port = Integer.parseInt(value);
-                    skip = true;
+                    skipArg = true;
                     break;
-                case "--root":
-                case "-r":
+                case "--root", "-r":
                     path = Paths.get(value);
-                    skip = true;
+                    skipArg = true;
                     break;
                 default:
                     logger.log(Level.INFO, "http4j [key]... [value]...");
@@ -62,31 +49,8 @@ public class Http4JDemo {
         }
 
         // # RUNNERS
-        logger.log(Level.INFO, "Client demo");
-        runClient(url);
-
         logger.log(Level.INFO, "Server demo");
         runServer(port, path);
-    }
-
-    private static void runClient(String url) {
-        try {
-            HttpClient client = HttpClient.newClient(); // OPTIONAL: user-defined limit for async thread count
-
-            client.sendAsync(client.newRequest()
-                            .setUrl(url)
-                            .build())
-                    .whenComplete((response, throwable) -> {
-                        if (throwable != null) {
-                            logger.log(Level.WARNING, throwable, () -> "[client] Error processing request");
-                            return;
-                        }
-
-                        logger.log(Level.INFO, () -> String.format("[client]%n%s", response.getBodyAsString()));
-                    });
-        } catch (HttpException he) {
-            logger.log(Level.WARNING, he, () -> "[client] Error constructing request");
-        }
     }
 
     private static void runServer(int port, Path root) {

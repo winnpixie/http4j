@@ -1,11 +1,11 @@
 package io.github.winnpixie.http4j.server.handlers.impl;
 
+import io.github.winnpixie.http4j.HttpStatus;
 import io.github.winnpixie.http4j.server.handlers.PathHandler;
 import io.github.winnpixie.http4j.server.incoming.HttpRequest;
 import io.github.winnpixie.http4j.server.outgoing.HttpResponse;
-import io.github.winnpixie.http4j.shared.HttpStatus;
-import io.github.winnpixie.http4j.shared.throwables.HttpException;
-import io.github.winnpixie.http4j.shared.utilities.FileHelper;
+import io.github.winnpixie.http4j.throwables.HttpException;
+import io.github.winnpixie.http4j.utilities.FileHelper;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -40,7 +40,7 @@ public class StaticPathHandler extends PathHandler {
 
     @Override
     public HttpResponse process(HttpRequest request) throws HttpException {
-        String pathString = request.getPath().substring(1);
+        String pathString = request.path().substring(1);
         Path path = root.resolve(pathString);
 
         // Locate "index.html" if path is (or implied to be [ ends-with '/' ]) a directory
@@ -80,7 +80,7 @@ public class StaticPathHandler extends PathHandler {
                     .setBody(fileBuffer.array())
                     .build();
         } catch (IOException ioe) {
-            request.getServer().getLogger().log(Level.WARNING, "Error writing response", ioe);
+            request.server().getLogger().log(Level.WARNING, "Error writing response", ioe);
 
             return null;
         }

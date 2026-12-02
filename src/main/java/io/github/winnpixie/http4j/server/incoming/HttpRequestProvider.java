@@ -1,9 +1,8 @@
 package io.github.winnpixie.http4j.server.incoming;
 
 import io.github.winnpixie.http4j.server.HttpServer;
-import io.github.winnpixie.http4j.shared.HttpMethod;
-import io.github.winnpixie.http4j.shared.throwables.HttpException;
-import io.github.winnpixie.http4j.shared.utilities.IOHelper;
+import io.github.winnpixie.http4j.HttpMethod;
+import io.github.winnpixie.http4j.throwables.HttpException;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -49,7 +48,7 @@ public class HttpRequestProvider {
     }
 
     private static void readHead(HttpRequest.Builder builder, ByteBuffer buffer) throws HttpException {
-        String head = IOHelper.readLine(buffer);
+        String head = readLine(buffer);
         if (head == null) {
             throw new HttpException("Missing HTTP Head");
         }
@@ -73,13 +72,13 @@ public class HttpRequestProvider {
         }
     }
 
-    // FIXME: If the header section is too large, the read buffer will exhaust prematurely
+    // FIXME: Early return due to error in current readLine implementation
     private static Map<String, String> readHeaders(HttpRequest.Builder builder, ByteBuffer buffer) {
         Map<String, String> headers = new HashMap<>();
         builder.setHeaders(headers);
 
         String line;
-        while ((line = IOHelper.readLine(buffer)) != null) {
+        while ((line = readLine(buffer)) != null) {
             if (line.isEmpty()) {
                 return headers;
             }
@@ -150,5 +149,29 @@ public class HttpRequestProvider {
         }
 
         return contentLength;
+    }
+
+    // FIXME: Improperly handling EOF
+    public static String readLine(ByteBuffer src) {
+        if (!src.hasRemaining()) {
+            return null;
+        }
+
+        StringBuilder builder = new StringBuilder();
+        while (src.hasRemaining()) {
+            byte ch = src.get();
+            boolean eol = ch == '\r' || ch == '\n';
+            if (ch == '\r') {
+                eol = !src.hasRemaining() || (ch = src.get()) == '\n';
+            }
+
+            if (eol) {
+                break;
+            }
+
+            builder.append((char) ch);
+        }
+
+        return builder.toString();
     }
 }
