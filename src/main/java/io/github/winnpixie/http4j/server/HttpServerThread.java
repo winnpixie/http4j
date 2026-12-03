@@ -36,8 +36,8 @@ public class HttpServerThread extends Thread {
             srvChannel.register(selector, SelectionKey.OP_ACCEPT);
 
             InetSocketAddress address = (InetSocketAddress) srvChannel.getLocalAddress();
-            server.getLogger().info(() -> String.format("http4j (server) started at %s:%d",
-                    address.getHostName(), address.getPort()));
+            server.getLogger().info(() ->
+                    "http4j (server) started at " + address.getHostName() + ":" + address.getPort());
 
             while (server.isRunning()) {
                 int queue = selector.selectNow();
@@ -76,22 +76,18 @@ public class HttpServerThread extends Thread {
             HttpResponse response = write(request);
 
             server.getLogger().info(() -> {
+                String inAddr = "(err)";
                 try {
-                    return String.format("addr=%s/x-fwd=%s path='%s' status-code=%d user-agent='%s'",
-                            ((InetSocketAddress) channel.getRemoteAddress()).getAddress().getHostAddress(),
-                            request.getHeader("X-Forwarded-For", true),
-                            request.path(),
-                            response.status().getCode(),
-                            request.getHeader("User-Agent", true));
+                    inAddr = ((InetSocketAddress) channel.getRemoteAddress()).getAddress().getHostAddress();
                 } catch (IOException ioe) {
-                    server.getLogger().log(Level.WARNING, "Error retrieving client address", ioe);
-
-                    return String.format("addr=err/x-fwd=%s path='%s' status-code=%d user-agent='%s'",
-                            request.getHeader("X-Forwarded-For", true),
-                            request.path(),
-                            response.status().getCode(),
-                            request.getHeader("User-Agent", true));
+                    // ignored
                 }
+
+                return inAddr
+                        + " (fwd=" + request.getHeader("X-Forwarded-For", true) + ")"
+                        + " - " + request.method().getVerb() + " '" + request.path() + "'"
+                        + " (" + response.status().getCode() + ")"
+                        + " - " + request.getHeader("User-Agent", true);
             });
         } catch (IOException | HttpException exc) {
             server.getLogger().log(Level.WARNING, "Error processing request", exc);

@@ -41,9 +41,7 @@ public class HttpResponseWriter {
 
         // Generate simple error text if content body is empty
         if (content.length == 0 && response.status().getCode() / 100 != 2) {
-            content = String.format("%d - %s",
-                            response.status().getCode(),
-                            response.status().getReasonPhrase())
+            content = (response.status().getCode() + " " + response.status().getReasonPhrase())
                     .getBytes(StandardCharsets.UTF_8);
         }
 

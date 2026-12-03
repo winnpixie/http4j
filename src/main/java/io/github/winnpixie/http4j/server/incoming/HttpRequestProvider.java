@@ -1,7 +1,7 @@
 package io.github.winnpixie.http4j.server.incoming;
 
-import io.github.winnpixie.http4j.server.HttpServer;
 import io.github.winnpixie.http4j.HttpMethod;
+import io.github.winnpixie.http4j.server.HttpServer;
 import io.github.winnpixie.http4j.throwables.HttpException;
 
 import java.io.IOException;
@@ -55,8 +55,7 @@ public class HttpRequestProvider {
 
         String[] tokens = head.split(" ");
         if (tokens.length < 3) {
-            throw new HttpException(String.format("Missing Tokens for HTTP Head (%d < 3)",
-                    tokens.length));
+            throw new HttpException("Missing Tokens for HTTP Head (" + tokens.length + " < 3)");
         }
 
         String path = tokens[1];
@@ -135,17 +134,15 @@ public class HttpRequestProvider {
         try {
             contentLength = Integer.parseInt(contentLengthRaw);
         } catch (NumberFormatException nfe) {
-            throw new HttpException("Content-Length is not a number", nfe);
+            throw new HttpException("NaN Content-Length", nfe);
         }
 
         if (contentLength < 0) {
-            throw new HttpException(String.format("Content-Length cannot be negative (%d)",
-                    contentLength));
+            throw new HttpException("Negative Content-Length (" + contentLength + ")");
         }
 
         if (contentLength > server.getContentLengthLimit()) {
-            throw new HttpException(String.format("Content-Length exceeds limit (%d > %d)",
-                    contentLength, server.getContentLengthLimit()));
+            throw new HttpException("Content-Length exceeded limit (" + contentLength + " > " + server.getContentLengthLimit() + ")");
         }
 
         return contentLength;
